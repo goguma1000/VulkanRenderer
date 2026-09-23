@@ -10,9 +10,10 @@
 #include "Renderer.h"
 struct Vertex
 {
-	glm::vec3 position;
-	glm::vec3 normal;
-	glm::vec2 texCoords;
+	glm::vec3 position = glm::vec3(0);
+	glm::vec3 normal = glm::vec3(0);
+	glm::vec2 texCoords = glm::vec2(0);
+	glm::vec4 tangent = glm::vec4(0);
 	static VkVertexInputBindingDescription GetBindingDescription() {
 		VkVertexInputBindingDescription bindingDescription{};
 		bindingDescription.binding = 0;
@@ -20,8 +21,8 @@ struct Vertex
 		bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 		return bindingDescription;
 	}
-	static std::array<VkVertexInputAttributeDescription, 3> GetAttributeDescriptons() {
-		std::array<VkVertexInputAttributeDescription, 3> attributeDescription{};
+	static std::array<VkVertexInputAttributeDescription, 4> GetAttributeDescriptons() {
+		std::array<VkVertexInputAttributeDescription, 4> attributeDescription{};
 		attributeDescription[0].binding = 0;
 		attributeDescription[0].location = 0;
 		attributeDescription[0].format = VK_FORMAT_R32G32B32_SFLOAT;
@@ -36,10 +37,15 @@ struct Vertex
 		attributeDescription[2].location = 2;
 		attributeDescription[2].format = VK_FORMAT_R32G32_SFLOAT;
 		attributeDescription[2].offset = offsetof(Vertex, texCoords);
+
+		attributeDescription[3].binding = 0;
+		attributeDescription[3].location = 3;
+		attributeDescription[3].format = VK_FORMAT_R32G32B32A32_SFLOAT;
+		attributeDescription[3].offset = offsetof(Vertex, tangent);
 		return attributeDescription;
 	}
 	bool operator==(const Vertex& other) const {
-		return position == other.position && normal == other.normal && texCoords == other.texCoords;
+		return position == other.position && normal == other.normal && texCoords == other.texCoords && tangent == other.tangent;
 	}
 };
 

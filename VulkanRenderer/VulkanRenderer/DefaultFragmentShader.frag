@@ -4,9 +4,11 @@ layout(location = 0) out vec4 outColor;
 
 layout(location = 0) in vec2 texCoord;
 layout(location = 1) in vec3 inNormal;
-layout(location = 2) in vec3 worldPos;
-layout(location = 3) in vec4 lightSpaceFragPos;
-layout(location = 4) in mat4 lightProj;
+layout(location = 2) in vec4 lightSpaceFragPos;
+layout(location = 3) in vec3 tangentSpaceFragPos;
+layout(location = 4) in vec3 tangentSpaceViewPos;
+layout(location = 5) in vec3 tangentSpacelightDir;
+
 
 struct DirectionalLight{
 	vec3 dir;
@@ -21,7 +23,6 @@ layout(set = 1, binding = 0) uniform sampler2D textures[];
 layout(set=0, binding = 1) uniform FragmentShaderUBO
 {
 	DirectionalLight dirLight;
-	vec3 cameraPos;
 }ubo;
 
 layout(set = 0, binding = 2) uniform sampler2D shadowMap;
@@ -29,7 +30,7 @@ layout(set = 0, binding = 2) uniform sampler2D shadowMap;
 
 
 layout(std140, push_constant) uniform TextureIndexPushConstant{
-layout(offset = 64)
+layout(offset = 128)
 	int diffTexIdx;
 	int specTexIdx;
 	int bumpMapIdx;
@@ -44,6 +45,7 @@ layout(offset = 64)
 const float PI = 3.1415926;
 int blockerSampleCount = 64;
 int shadowSampleCount = 64;
+
 float rand(vec2 co){
 	return fract(sin(dot(co.xy,vec2(12.9898, 78.233))) * 43758.5453);
 }
@@ -114,8 +116,6 @@ float ShadowCalculation(vec4 lightSpaceFragPos){
 DirectionalLight directionalLight;
 vec3 lightColor = vec3(1.0f,1.0f,1.0f);
 void main(){
-	directionalLight = ubo.dirLight;
-	
 	float intensity = directionalLight.intensity;
 
 	vec3 texColor = vec3(1.0f);
@@ -123,13 +123,16 @@ void main(){
 	vec3 arm = vec3(1.0f, 0.0f, 0.0f);
 	if(texIDX.roughnessMapIdx >= 0) arm = texture(textures[texIDX.roughnessMapIdx],texCoord).rgb;
 
+	//calculate lighting in lightspace
 	vec3 N = normalize(inNormal);
-	vec3 dir = normalize(-directionalLight.dir);
+	if(texIDX.normalMapIdx >=0) {
+		N = texture(textures[texIDX.normalMapIdx],texCoord).rgb;
+		N  = N * 2.0f - vec3(1.0f);
+	}
+	vec3 dir = normalize(-tangentSpacelightDir);
 	vec3 R =   normalize(2*dot(N,dir)*N - dir);
-	vec3 view = normalize(ubo.cameraPos - worldPos);
+	vec3 view = normalize(tangentSpaceViewPos - tangentSpaceFragPos);
 	float shadow = PCSS(lightSpaceFragPos);
-	//shadow = shadow >= 1.0f ? shadow : shadow + 0.2f;
-	//shadow *= smoothstep(cos(60.0f * PI/ 180.0f ), cos(60.0f * PI/ 180.0f ) + 0.05f, dot(dir, normalize(dir - worldPos)));
 	
 	float diff = max(dot(dir,N),0);
 	vec3 diffuse = vec3(1.0f) * diff; 

@@ -112,10 +112,11 @@ void drawFunc(VkCommandBuffer commandBuffer, VkFramebuffer framebuffer, uint32_t
 	vert_ubo.view = mainCamera.GetViewMat();
 	vert_ubo.proj = mainCamera.GetProjMat(swapChainExtent.width, swapchainExtent.height);
 	vert_ubo.proj[1][1] *= -1;
+	vert_ubo.cameraPos = glm::vec4(mainCamera.position, 0.0f);
+	vert_ubo.lightDir = glm::vec4(sun.direction, 0.0f);
 	renderer->UpdateVertexUniformBuffer(currentFrame, vert_ubo);
 
 	//update fragment ubo
-	frag_ubo.cameraPos = mainCamera.position;
 	renderer->UpdateFragUniformBuffer(currentFrame, frag_ubo);
 
 	//bind Global Texture
@@ -129,11 +130,10 @@ void drawFunc(VkCommandBuffer commandBuffer, VkFramebuffer framebuffer, uint32_t
 	//bind texture
 	vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, renderer->GetPipelineLayout(), 1, 1, &renderer->texDescriptorSets[currentFrame], 0, nullptr);
 	//glm::mat4 modelmodelMat = glm::scale(glm::mat4(1.0f), vec3(modelScale))*glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)) * glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-	glm::mat4 modelmodelMat = glm::mat4(1.0f);
 	model.SetPosition(pos);
-	model.Draw(commandBuffer, renderer->GetPipelineLayout(), renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler(),modelmodelMat);
+	model.Draw(commandBuffer, renderer->GetPipelineLayout(), renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler());
 	model.SetPosition(pos + glm::vec3(0.2f, 0.1f, 0.2f));
-	model.Draw(commandBuffer, renderer->GetPipelineLayout(), renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler(),modelmodelMat);
+	model.Draw(commandBuffer, renderer->GetPipelineLayout(), renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler());
 	glm::mat4 modelMat = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f)) * glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	plane.Draw(commandBuffer, renderer->GetPipelineLayout(), renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler(),modelMat);
 	//shadowMap.Show(commandBuffer, currentFrame);
@@ -222,11 +222,9 @@ void CreateShadowMap(int currentFrame, VkCommandBuffer CommandBuffer) {
 	memcpy(ShadowVertexUniformBuffersMapped[currentFrame], &vert_ubo, sizeof(vert_ubo));
 	vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, shadowMapPipeLayout, 0, 1, &shadowDescriptorSets[currentFrame], 0, nullptr);
 	model.SetPosition(pos);
-	//glm::mat4 modelmodelMat = glm::scale(glm::mat4(1.0f), vec3(modelScale))*glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f)) * glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-	glm::mat4 modelmodelMat = glm::mat4(1.0f);
-	model.Draw(CommandBuffer, shadowMapPipeLayout, renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler(),modelmodelMat);
+	model.Draw(CommandBuffer, shadowMapPipeLayout, renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler());
 	model.SetPosition(pos + glm::vec3(0.2f,0.1f,0.2f));
-	model.Draw(CommandBuffer, shadowMapPipeLayout, renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler(),modelmodelMat);
+	model.Draw(CommandBuffer, shadowMapPipeLayout, renderer->texDescriptorSets[currentFrame], renderer->GetDefaultSampler());
 	glm::mat4 modelMat = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f)) * glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	plane.Draw(CommandBuffer, shadowMapPipeLayout, nullptr, nullptr, modelMat);
 	vkCmdEndRenderPass(CommandBuffer);

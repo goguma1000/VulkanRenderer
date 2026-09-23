@@ -96,6 +96,7 @@ void Renderer::Clean() {
 	vkDestroyPipelineLayout(device, defaultPipelineLayout, nullptr);
 	vkDestroyRenderPass(device, defaultRenderpass, nullptr);
 
+
 	vkDestroyDescriptorPool(device, textureDebugDescriptorPool, nullptr);
 	vkDestroyDescriptorSetLayout(device, textureDebugDescriptorSetLayout, nullptr);
 	vkDestroyPipelineLayout(device, textureDebugPipelineLayout, nullptr);

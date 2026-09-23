@@ -9,16 +9,18 @@ namespace GlobalStructs {
 		glm::mat4 lightSpaceMat = glm::mat4(1);
 		glm::mat4 view = glm::mat4(1);
 		glm::mat4 proj = glm::mat4(1);
+		glm::vec4 cameraPos = glm::vec4(1);
+		glm::vec4 lightDir = glm::vec4(1);
 	};
 
 	struct alignas(16)FragmentShaderUBO
 	{
 		DirectionalLight dirLight;
-		glm::vec3 cameraPos;
 	};
 
 	struct VertexShaderPushConstant {
 		glm::mat4 modelMat = glm::mat4(1);
+		glm::mat4 normalMat = glm::mat4(1);
 	};
 
 	struct TextureIndexPushConstant {

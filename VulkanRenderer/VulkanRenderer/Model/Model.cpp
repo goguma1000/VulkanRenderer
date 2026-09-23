@@ -4,6 +4,50 @@
 #include <glm/gtc/matrix_transform.hpp>
 Model PrimitiveMesh::quad;
 
+void CalculateTangent(std::vector<Vertex>& vertices, unsigned int idx_v1, unsigned int idx_v2, unsigned int idx_v3, std::vector<glm::vec3>& biTangent) {
+	glm::vec3 v1 = vertices[idx_v1].position;
+	glm::vec3 v2 = vertices[idx_v2].position;
+	glm::vec3 v3 = vertices[idx_v3].position;
+
+	glm::vec2 uv1 = vertices[idx_v1].texCoords;
+	glm::vec2 uv2 = vertices[idx_v2].texCoords;
+	glm::vec2 uv3 = vertices[idx_v3].texCoords;
+
+	glm::vec3 e1 = v2 - v1;
+	glm::vec3 e2 = v3 - v1;
+	glm::vec2 deltaUV1 = uv2 - uv1;
+	glm::vec2 deltaUV2 = uv3 - uv1;
+
+	float k = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV1.y * deltaUV2.x);
+	glm::vec3 tangent;
+	tangent.x = k * (deltaUV2.y * e1.x - deltaUV1.y * e2.x);
+	tangent.y = k * (deltaUV2.y * e1.y - deltaUV1.y * e2.y);
+	tangent.z = k * (deltaUV2.y * e1.z - deltaUV1.y * e2.z);
+
+	glm::vec3 bitangent;
+	bitangent.x = k * (-deltaUV2.x * e1.x + deltaUV1.x * e2.x);
+	bitangent.y = k * (-deltaUV2.x * e1.y + deltaUV1.x * e2.y);
+	bitangent.z = k * (-deltaUV2.x * e1.z + deltaUV1.x * e2.z);
+
+	vertices[idx_v1].tangent += glm::vec4(tangent,0.0f);
+	vertices[idx_v2].tangent += glm::vec4(tangent, 0.0f);
+	vertices[idx_v3].tangent += glm::vec4(tangent, 0.0f);
+
+	biTangent[idx_v1] += bitangent;
+	biTangent[idx_v2] += bitangent;
+	biTangent[idx_v3] += bitangent;
+}
+
+void OrthogonalizeTangent(std::vector<Vertex>& vertices, std::vector<glm::vec3> biTangent) {
+	for (unsigned int i = 0; i < vertices.size(); i++) {
+		glm::vec3 N = vertices[i].normal;
+		glm::vec3 T = { vertices[i].tangent.x, vertices[i].tangent.y, vertices[i].tangent.z };
+		glm::vec3 B = biTangent[i];
+		T = glm::normalize(T - N * glm::dot(N, T));
+		float handedness = glm::dot(glm::cross(N, T), B) > 0 ? 1.0f : -1.0f;
+		vertices[i].tangent = glm::vec4(T, handedness);
+	}
+}
 void Model::Draw(VkCommandBuffer commadbuffer,VkPipelineLayout pipelineLayout ,VkDescriptorSet texDescriptorSet, VkSampler sampler, glm::mat4 modelMat) {
 	Renderer* renderer = Renderer::GetInstance();
 	if (texDescriptorSet != VK_NULL_HANDLE) {
@@ -17,6 +61,7 @@ void Model::Draw(VkCommandBuffer commadbuffer,VkPipelineLayout pipelineLayout ,V
 	for (int i = 0; i < meshes.size(); i++) {
 		GlobalStructs::VertexShaderPushConstant pushconstant{};
 		pushconstant.modelMat = GetModelMat(modelMat);
+		pushconstant.normalMat = glm::transpose(glm::inverse(pushconstant.modelMat));
 		vkCmdPushConstants(commadbuffer, pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(GlobalStructs::VertexShaderPushConstant), &pushconstant);
 		meshes[i].Draw(pipelineLayout,commadbuffer);
 	}
@@ -68,6 +113,9 @@ void Model::ProcessNode(const Renderer* renderer, aiNode* node, const aiScene* s
 	}
 }
 
+
+
+
 Mesh Model::ProcessMesh(const Renderer* renderer, aiMesh* mesh, const aiScene* scene, const std::string& path) {
 	std::vector<Vertex> vertices;
 	std::vector<unsigned int> indices;
@@ -105,7 +153,21 @@ Mesh Model::ProcessMesh(const Renderer* renderer, aiMesh* mesh, const aiScene* s
 		for (unsigned int j = 0; j < face.mNumIndices; j++) {
 			indices.push_back(face.mIndices[j]);
 		}
+
 	}
+
+	std::vector<glm::vec3> B = vector<glm::vec3>(vertices.size());
+	//process tangent
+	for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
+		aiFace face = mesh->mFaces[i];
+		if (face.mNumIndices != 3) continue;
+		//calculate tangent vector
+		CalculateTangent(vertices, face.mIndices[0], face.mIndices[1], face.mIndices[2], B);
+	}
+
+	//adjust tangent to be orthogonal with normal
+	OrthogonalizeTangent(vertices, B);
+	
 	//process material
 	if (mesh->mMaterialIndex >= 0) {
 		aiMaterial* mat = scene->mMaterials[mesh->mMaterialIndex];
@@ -198,6 +260,12 @@ void PrimitiveMesh::createQuad() {
 		{{ 1.0f, -1.0f, 0.0f}, {0.0f,0.0f,-1.0f}, {1.0f, 0.0f}}
 	};
 	std::vector<unsigned int>indices = {0, 1, 2, 2, 3, 0};
+	std::vector<glm::vec3>B(vertices.size());
+	for (unsigned int i = 0; i < indices.size() / 3; i++) {
+		unsigned int pivot = 3 * i;
+		CalculateTangent(vertices, indices[pivot], indices[(pivot + 1)], indices[(pivot + 2)], B);
+	}
+	OrthogonalizeTangent(vertices,B);
 	Mesh temp = Mesh(vertices, indices, Material{});
 	quad.PushMesh(temp);
 }
@@ -213,3 +281,4 @@ void PrimitiveMesh::RenderQuad(VkCommandBuffer commandBuffer, glm::mat4 modelMat
 	if (quad.GetMeshCount() < 1) CreateQuad();
 	quad.Draw(commandBuffer,pipelineLayout,texDescriptorSet,sampler);
 }
+
