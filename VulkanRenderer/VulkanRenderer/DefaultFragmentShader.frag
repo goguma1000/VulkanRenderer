@@ -8,7 +8,7 @@ layout(location = 2) in vec4 lightSpaceFragPos;
 layout(location = 3) in vec3 tangentSpaceFragPos;
 layout(location = 4) in vec3 tangentSpaceViewPos;
 layout(location = 5) in vec3 tangentSpacelightDir;
-
+layout(location = 6) in vec4 fragPos;
 
 struct DirectionalLight{
 	vec3 dir;
@@ -23,9 +23,11 @@ layout(set = 1, binding = 0) uniform sampler2D textures[];
 layout(set=0, binding = 1) uniform FragmentShaderUBO
 {
 	DirectionalLight dirLight;
+	int ssaoEnabled;
 }ubo;
 
 layout(set = 0, binding = 2) uniform sampler2D shadowMap;
+layout(set = 0, binding = 3) uniform sampler2D ssaoTexture;
 
 
 
@@ -112,12 +114,13 @@ float ShadowCalculation(vec4 lightSpaceFragPos){
 	float currentDepth = projCoords.z;
 	return closestDepth < currentDepth ? 0.0f : 1.0f;
 }
-
-DirectionalLight directionalLight;
-vec3 lightColor = vec3(1.0f,1.0f,1.0f);
+float GetAO(){
+	float AO = 1.0f;
+	vec2 screenUV = gl_FragCoord.xy / vec2(textureSize(ssaoTexture,0));
+	AO = texture(ssaoTexture,screenUV).r;
+	return AO;
+}
 void main(){
-	float intensity = directionalLight.intensity;
-
 	vec3 texColor = vec3(1.0f);
 	if(texIDX.diffTexIdx >= 0) texColor = texture(textures[texIDX.diffTexIdx],texCoord).rgb;
 	vec3 arm = vec3(1.0f, 0.0f, 0.0f);
@@ -138,7 +141,9 @@ void main(){
 	vec3 diffuse = vec3(1.0f) * diff; 
 	float spec = pow(max(dot(view,R), 0), 64.0f);
 	vec3 specular = (1-arm.g) *spec * vec3(1.0f);
-	vec3 ambient = arm.r * vec3(0.15f);
+	float AO = 1.0f;
+	if(ubo.ssaoEnabled != 0) AO = GetAO();
+	vec3 ambient = arm.r * AO * vec3(0.15f);
 	vec3 color = (ambient + shadow *(diffuse + specular)) * texColor;
 	outColor = vec4(color,1);
 

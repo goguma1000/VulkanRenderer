@@ -1,9 +1,13 @@
 #pragma once
 #ifndef GLOBAL_STRUCTS_HPP
 #define GLOABL_STRUCTS_HPP
+#define GLFW_INCLUDE_VULKAN
 #include <glm/glm.hpp>
+#include<GLFW/glfw3.h>
 #include "Lights.hpp"
 #include <Model/Material.hpp>
+#include <vector>
+
 namespace GlobalStructs {
 	struct VertexShaderUBO {
 		glm::mat4 lightSpaceMat = glm::mat4(1);
@@ -16,6 +20,7 @@ namespace GlobalStructs {
 	struct alignas(16)FragmentShaderUBO
 	{
 		DirectionalLight dirLight;
+		int ssaoEnabled;
 	};
 
 	struct VertexShaderPushConstant {
@@ -23,7 +28,7 @@ namespace GlobalStructs {
 		glm::mat4 normalMat = glm::mat4(1);
 	};
 
-	struct TextureIndexPushConstant {
+	struct  TextureIndexPushConstant {
 		int diffTexIdx = -1;
 		int specTexIdx = -1;
 		int bumpMapIdx = -1;
@@ -44,6 +49,40 @@ namespace GlobalStructs {
 			roughnessMapIdx(mat.roughnessMapIdx),
 			metalnessMapIdx(mat.metalnessMapIdx),
 			ambOcclMapIdx(mat.ambOcclMapIdx) { }
+	};
+
+	struct DescriptorSet {
+		VkDescriptorSetLayout descriptorLayout;
+		VkDescriptorPool descriptorPool;
+		std::vector<VkDescriptorSet> descriptorSets;
+
+		void Clean();
+	};
+
+	struct Pipeline {
+		VkPipeline pipeline;
+		VkPipelineLayout pipelineLayout;
+		void Clean();
+	};
+
+	struct UniformBuffer
+	{
+		std::vector<VkBuffer> buffers;
+		std::vector<VkDeviceMemory> buffersMemory;
+		std::vector<void*> buffersMapped;
+
+		void Resize(uint32_t size);
+		void Clean();
+	};
+
+	struct SSAO_FragUBO {
+		float width;
+		float height;
+		glm::mat4 projection;
+		std::vector<glm::vec4> ssao_kernel;
+
+		uint64_t GetBufferSize();
+		void CopyTo(void* buffer);
 	};
 }
 #endif // !GLOBAL_STRUCTS_HPP

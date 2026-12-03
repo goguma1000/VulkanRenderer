@@ -2,7 +2,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 #include "Model/Model.hpp"
-void Texture::Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkImageLayout imgeLayout, VkSampler sampler) {
+void Texture::Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkSampler sampler, VkImageLayout imgeLayout) {
 	if (PrimitiveMesh::quad.GetMeshCount() < 1) {
 		PrimitiveMesh::CreateQuad();
 	}
@@ -18,8 +18,12 @@ void Texture::Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkImage
 	VkDescriptorImageInfo imageInfo = Initializer::InitDescriptorImageInfo(imgeLayout, textureImageView, sampler);
 	VkWriteDescriptorSet write = Initializer::InitWriteDescriptorSet(descriptorSet, 0, 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, nullptr, &imageInfo);
 	vkUpdateDescriptorSets(instance->device, 1, &write, 0, nullptr);
-	PrimitiveMesh::RenderQuad(commandBuffer,glm::mat4(1),instance->GetTextureDebugPipelineLayout());
+	PrimitiveMesh::RenderQuad(commandBuffer,instance->GetTextureDebugPipelineLayout());
 }
-namespace Utils {
-	
+
+void Texture::Bind(VkCommandBuffer commandBuffer, VkDescriptorSet descriptorSet, uint32_t dstBinding, VkImageLayout imagelayout, VkSampler sampler) {
+	Renderer* instance = Renderer::GetInstance();
+	VkDescriptorImageInfo imageInfo = Initializer::InitDescriptorImageInfo(imagelayout, textureImageView, sampler);
+	VkWriteDescriptorSet write = Initializer::InitWriteDescriptorSet(descriptorSet, dstBinding, 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, nullptr, &imageInfo);
+	vkUpdateDescriptorSets(instance->device, 1, &write, 0, nullptr);
 }

@@ -40,7 +40,7 @@ private:
 struct PrimitiveMesh{
 	static Model quad;
 	static Model CreateQuad();
-	static void RenderQuad(VkCommandBuffer commandBuffer, glm::mat4 modelMat = glm::mat4(1), VkPipelineLayout pipelineLayout = VK_NULL_HANDLE, VkDescriptorSet texDescriptorSet = VK_NULL_HANDLE, VkSampler sampler = VK_NULL_HANDLE);
+	static void RenderQuad(VkCommandBuffer commandBuffer, VkPipelineLayout pipelineLayout = VK_NULL_HANDLE, VkDescriptorSet texDescriptorSet = VK_NULL_HANDLE, VkSampler sampler = VK_NULL_HANDLE, glm::mat4 modelMat = glm::mat4(1));
 private:
 	static void createQuad();
 };

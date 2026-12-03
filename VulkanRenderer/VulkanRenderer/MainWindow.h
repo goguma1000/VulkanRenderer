@@ -13,6 +13,7 @@ public:
 	MainWindow(VulkanWindow* vulkanWindow);
 	~MainWindow();
 	void AddFSlider(const char* title, float* value, float min, float max, int precision = 3);
+	void AddCheckBox(const char* title, bool* value);
 private:
 	QMenuBar* menu = nullptr;
 	QDockWidget* inspectorWidget = nullptr;

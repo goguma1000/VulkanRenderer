@@ -43,7 +43,7 @@ void FloatSlider::CreateSpinBox(float value, float precision) {
 
 float FloatSlider::SliderToValue(int val) {
 	float t = float(val) / unit;
-	return minValue * (1 - t) + maxValue * t;
+	return minValue  + (maxValue - minValue) * t;
 }
 int FloatSlider::ValueToSlider(float val) {
 	float t = (val - minValue) / (maxValue - minValue);

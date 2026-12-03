@@ -186,6 +186,7 @@
     <ClCompile Include="Tools\FrameBuffer.cpp" />
     <ClCompile Include="Tools\PipelineBuilder.cpp" />
     <ClCompile Include="Tools\SamplerBuilder.cpp" />
+    <ClCompile Include="UI\CheckBox.cpp" />
     <ClCompile Include="UI\FloatSlider.cpp" />
     <ClCompile Include="Utils.cpp" />
     <ClCompile Include="VulkanRenderer.cpp">
@@ -196,6 +197,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.hpp" />
+    <ClInclude Include="CheckBox.h" />
     <ClInclude Include="GlobalStructs.hpp" />
     <ClInclude Include="Lights.hpp" />
     <ClInclude Include="MainWindow.h" />
@@ -211,13 +213,20 @@
     <ClInclude Include="Tools\SamplerBuilder.hpp" />
     <ClInclude Include="Tools\Utils.hpp" />
     <QtMoc Include="UI\FloatSlider.h" />
+    <QtMoc Include="UI\CheckBox.h" />
     <ClInclude Include="VulkanWindow.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="DefaultFragmentShader.frag" />
     <None Include="DefaultVertexShader.vert" />
+    <None Include="GeometryPassFrag.frag" />
+    <None Include="GeometryPassVert.vert" />
     <None Include="ShadowMapping.frag" />
     <None Include="ShadowMapping.vert" />
+    <None Include="SSAO_Blur_Frag.frag" />
+    <None Include="SSAO_Blur_Vert.vert" />
+    <None Include="SSAO_Frag.frag" />
+    <None Include="SSAO_Vert.vert" />
     <None Include="TextureDebug.frag" />
     <None Include="TextureDebug.vert" />
   </ItemGroup>

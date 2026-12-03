@@ -14,6 +14,7 @@ void FrameBuffer::SetUp(VkExtent2D extent, std::vector<VkImageView>& attachments
 	for (uint32_t i = 0; i < frameCount; i++) {
 		Utils::CreateFrameBuffer(framebuffers[i], instnace->device, attachments, renderPass, extent);
 	}
+	bufferExtent = extent;
 }
 
 namespace Utils {

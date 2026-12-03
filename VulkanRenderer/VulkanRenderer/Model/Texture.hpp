@@ -27,10 +27,12 @@ public:
 	void Clean() {
 		Renderer* instance = Renderer::GetInstance();
 		vkDestroyImageView(instance->device, textureImageView, nullptr);
+		textureImageView = VK_NULL_HANDLE;
 		vkDestroyImage(instance->device, textureImage, nullptr);
+		textureImage = VK_NULL_HANDLE;
 		vkFreeMemory(instance->device, textureImageMemory, nullptr);
 	}
-	void Create(float width, float height, VkFormat format, VkImageUsageFlags usages, VkImageAspectFlagBits flagBits, VkImageLayout nextLayout) {
+	void Create(int width, int height, VkFormat format, VkImageUsageFlags usages, VkImageAspectFlagBits flagBits, VkImageLayout nextLayout, void* data = nullptr) {
 		textureSize.width = width;
 		textureSize.height = height;
 		if (textureImage != VK_NULL_HANDLE) {
@@ -41,15 +43,25 @@ public:
 			std::cout << "renderer instance is nullptr! please create renderer instance  calling GetInstance(GlfwWindow, rendererCustomFuncs)!";
 			return;
 		}
+
+		if (data != nullptr) usages = usages | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
 		VkImageCreateInfo imageInfo = Initializer::InitImageCreateInfo(VK_IMAGE_TYPE_2D, width, height, 1, 1, format, VK_IMAGE_TILING_OPTIMAL, usages);
 		Utils::CreateImage(instance->device, instance->physicalDevice, textureImage, textureImageMemory, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, imageInfo);
+		if (data != nullptr) {
+
+			int nChannels = Utils::GetTextureNChannels(format);
+			VkDeviceSize imagesize = Utils::GetImageSize(width, height, nChannels, format);
+			storeDataToImage(instance, format, width, height,imagesize, data);
+		}
 		textureImageView = Utils::CreateImageView(instance->device, textureImage, format, VK_IMAGE_VIEW_TYPE_2D, flagBits);
-		Utils::transitionImageLayout(instance->device, instance->commandPool, instance->graphicsQueue, textureImage, format, VK_IMAGE_LAYOUT_UNDEFINED, nextLayout, 1);
+		if(data == nullptr ){
+			Utils::transitionImageLayout(instance->device, instance->commandPool, instance->graphicsQueue, textureImage, format, VK_IMAGE_LAYOUT_UNDEFINED, nextLayout, 1);
+		}
 	}
 	void Load(const string& fn, bool sRGB = false, bool isHdr = false, bool genMipmap = true, VkImageTiling tiling = VK_IMAGE_TILING_OPTIMAL) {
 		Renderer* renderer = Renderer::GetInstance();
 		if (renderer == nullptr) {
-			std::cout << "renderer instance is nullptr! please create renderer instance  calling GetInstance(GlfwWindow, rendererCustomFuncs)!";
+			std::cout << "renderer instance is nullptr! please create renderer instance";
 			return;
 		}
 		void* buf = nullptr;
@@ -69,10 +81,10 @@ public:
 		else {
 			throw std::runtime_error("failed to load texture image!");
 		}
-		VkFormat format = GetTextureFormat(sRGB, isHdr, nChannels);
+		VkFormat format = Utils::GetTextureFormat(sRGB, isHdr, nChannels);
 		mipLevels = genMipmap ? static_cast<uint32_t>(std::floor(std::log2(std::max(width, height)))) + 1 : 1;
 		
-		VkDeviceSize imageSize = width * height * 4;
+		VkDeviceSize imageSize = Utils::GetImageSize(width , height , 4, format);
 		//staging buffer
 		VkBuffer stagingBuffer;
 		VkDeviceMemory stagingBufferMemory;
@@ -87,8 +99,6 @@ public:
 		stbi_image_free(buf);
 		VkImageCreateInfo imageInfo = Initializer::InitImageCreateInfo(VK_IMAGE_TYPE_2D,static_cast<uint32_t>(width), static_cast<uint32_t>(height),1,mipLevels,format,tiling,
 			VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT);  //to generate mipmap add VK_IMAGE_USAGE_TRANSFER_SRC_BUT to usage flags
-		VkImageFormatProperties proper{};
-		VkResult result = vkGetPhysicalDeviceImageFormatProperties(renderer->physicalDevice, VK_FORMAT_R8G8_SRGB, VK_IMAGE_TYPE_2D, tiling, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, 0, &proper);
 		Utils::CreateImage(renderer->device, renderer->physicalDevice, textureImage, textureImageMemory, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, imageInfo);
 		//to generate mipmap, change VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL to VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL.
 		Utils::transitionImageLayout(renderer->device, renderer->commandPool, renderer->graphicsQueue, textureImage, format, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, mipLevels);
@@ -100,21 +110,41 @@ public:
 		//create texture image view
 		textureImageView = Utils::CreateImageView(renderer->device, textureImage, format, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, mipLevels);
 	}
-	void Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkImageLayout imgeLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VkSampler sampler = VK_NULL_HANDLE);
+	void Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkSampler sampler = VK_NULL_HANDLE, VkImageLayout imgeLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+	void Bind(VkCommandBuffer commandBuffer, VkDescriptorSet descriptorSet, uint32_t dstBinding, VkImageLayout imagelayout, VkSampler sampler);
+
 private:
+
 inline void copyBufferToImage(VkDevice device, VkCommandPool commandPool, VkQueue submitQueue, VkBuffer buffer, VkImage image, uint32_t width, uint32_t height, uint32_t depth = 1) {
-		VkCommandBuffer commandbuffer = Utils::BeginSingleTimeCommand(device, commandPool);
-		VkBufferImageCopy region = Initializer::InitBufferImageCopy(0, 0, 0, VK_IMAGE_ASPECT_COLOR_BIT, { 0,0,0 }, { width,height,depth});
-		vkCmdCopyBufferToImage(
-			commandbuffer,
-			buffer,
-			image,
-			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-			1,
-			&region
-		);
-		Utils::EndSingleTimeCommand(device, commandPool, submitQueue, commandbuffer);
-	}
+	VkCommandBuffer commandbuffer = Utils::BeginSingleTimeCommand(device, commandPool);
+	VkBufferImageCopy region = Initializer::InitBufferImageCopy(0, 0, 0, VK_IMAGE_ASPECT_COLOR_BIT, { 0,0,0 }, { width,height,depth});
+	vkCmdCopyBufferToImage(
+		commandbuffer,
+		buffer,
+		image,
+		VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+		1,
+		&region
+	);
+	Utils::EndSingleTimeCommand(device, commandPool, submitQueue, commandbuffer);
+}
+
+inline void storeDataToImage(Renderer* renderer, VkFormat format, int width, int height, VkDeviceSize imageSize, void* data, uint32_t miplevel = 1) {
+
+	VkBuffer stagingBuffer;
+	VkDeviceMemory stagingBufferMemory;
+	Utils::CreateBuffer(renderer->device, renderer->physicalDevice, imageSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory);
+	void* buf;
+	vkMapMemory(renderer->device, stagingBufferMemory, 0, imageSize, 0, &buf);
+	memcpy(buf, data, static_cast<size_t>(imageSize));
+	vkUnmapMemory(renderer->device, stagingBufferMemory);
+	Utils::transitionImageLayout(renderer->device, renderer->commandPool, renderer->graphicsQueue, textureImage, format, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, miplevel);
+	copyBufferToImage(renderer->device, renderer->commandPool, renderer->graphicsQueue, stagingBuffer, textureImage, width, height, miplevel);
+	Utils::transitionImageLayout(renderer->device, renderer->commandPool, renderer->graphicsQueue, textureImage, format, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, miplevel);
+	vkDestroyBuffer(renderer->device, stagingBuffer, nullptr);
+	vkFreeMemory(renderer->device, stagingBufferMemory, nullptr);
+}
+
 
 inline void generateMipmaps(VkDevice device, VkCommandPool commandPool, VkQueue submitQueue, VkPhysicalDevice physicalDevice ,VkImage image, VkFormat imageFormat,int32_t width, int32_t height, uint32_t mipLevels) {
 	VkFormatProperties formatProperties;
@@ -161,6 +191,7 @@ inline void generateMipmaps(VkDevice device, VkCommandPool commandPool, VkQueue 
 		if (mipWidth > 1) mipWidth /= 2;
 		if (mipHeight > 1) mipHeight /= 2;
 	}
+	// last mip level layout transition
 	barrier.subresourceRange.baseMipLevel = mipLevels - 1;
 	barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
 	barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -175,35 +206,7 @@ inline void generateMipmaps(VkDevice device, VkCommandPool commandPool, VkQueue 
 	Utils::EndSingleTimeCommand(device, commandPool, submitQueue, commandBuffer);
 }
 
-inline VkFormat GetTextureFormat(bool sRGB, bool isHdr, int nChannels) {
-	if (isHdr) {
-		switch (nChannels)
-		{
-		case 1:		return VK_FORMAT_R32_SFLOAT;
-		case 2:		return VK_FORMAT_R32G32_SFLOAT;
-		case 4:		return VK_FORMAT_R32G32B32A32_SFLOAT;
-		//default:	return VK_FORMAT_R32G32B32_SFLOAT;
-		default:	return VK_FORMAT_R32G32B32A32_SFLOAT;
-			break;
-		}
-	}
-	else {
-		switch (nChannels)
-		{
-		case 1:		return sRGB?VK_FORMAT_R8_SRGB : VK_FORMAT_R8_UNORM;
-		case 2:		return sRGB?VK_FORMAT_R8G8_SRGB : VK_FORMAT_R8G8_UNORM;
-		case 4:		return sRGB?VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
-		//default:	return sRGB?VK_FORMAT_R8G8B8_SRGB : VK_FORMAT_R8G8B8_UNORM;
-		default:	return sRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
-			break;
-		}
-	}
-}
-
 };
 
-namespace Utils {
-
-}
 #endif // !Texture_HPP
 

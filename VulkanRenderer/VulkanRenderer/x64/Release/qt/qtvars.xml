@@ -1,11 +1,11 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-        <Qt_DEFINES_>_WINDOWS;UNICODE;_UNICODE;WIN32;_ENABLE_EXTENDED_ALIGNED_STORAGE;WIN64;NDEBUG;QT_NO_DEBUG;QT_CORE_LIB</Qt_DEFINES_>
-    <Qt_INCLUDEPATH_>C:\Qt\6.7.3\msvc2019_64\include;C:\Qt\6.7.3\msvc2019_64\include\QtCore;C:\Qt\6.7.3\msvc2019_64\mkspecs\win32-msvc</Qt_INCLUDEPATH_>
+        <Qt_DEFINES_>_WINDOWS;UNICODE;_UNICODE;WIN32;_ENABLE_EXTENDED_ALIGNED_STORAGE;WIN64;NDEBUG;QT_NO_DEBUG;QT_WIDGETS_LIB;QT_GUI_LIB;QT_CORE_LIB</Qt_DEFINES_>
+    <Qt_INCLUDEPATH_>C:\Qt\6.7.3\msvc2019_64\include;C:\Qt\6.7.3\msvc2019_64\include\QtWidgets;C:\Qt\6.7.3\msvc2019_64\include\QtGui;C:\Qt\6.7.3\msvc2019_64\include\QtCore;C:\VulkanSDK\1.3.275.0\include;C:\Qt\6.7.3\msvc2019_64\mkspecs\win32-msvc</Qt_INCLUDEPATH_>
     <Qt_STDCPP_>stdcpp17</Qt_STDCPP_>
     <Qt_RUNTIME_>MultiThreadedDLL</Qt_RUNTIME_>
     <Qt_CL_OPTIONS_>-Zc:rvalueCast -Zc:inline -Zc:strictStrings -Zc:throwingNew -permissive- -Zc:__cplusplus -Zc:externConstexpr -utf-8</Qt_CL_OPTIONS_>
-    <Qt_LIBS_>C:\Qt\6.7.3\msvc2019_64\lib\Qt6Core.lib;C:\Qt\6.7.3\msvc2019_64\lib\Qt6EntryPoint.lib;shell32.lib</Qt_LIBS_>
+    <Qt_LIBS_>C:\Qt\6.7.3\msvc2019_64\lib\Qt6Widgets.lib;C:\Qt\6.7.3\msvc2019_64\lib\Qt6Gui.lib;C:\Qt\6.7.3\msvc2019_64\lib\Qt6Core.lib;C:\Qt\6.7.3\msvc2019_64\lib\Qt6EntryPoint.lib;shell32.lib</Qt_LIBS_>
     <Qt_LINK_OPTIONS_>"/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' publicKeyToken='6595b64144ccf1df' language='*' processorArchitecture='*'"</Qt_LINK_OPTIONS_>
         <QMake_QT_SYSROOT_></QMake_QT_SYSROOT_>
     <QMake_QT_INSTALL_PREFIX_>C:/Qt/6.7.3/msvc2019_64</QMake_QT_INSTALL_PREFIX_>
@@ -32,7 +32,7 @@
     <QMake_QMAKE_XSPEC_>win32-msvc</QMake_QMAKE_XSPEC_>
     <QMake_QMAKE_VERSION_>3.1</QMake_QMAKE_VERSION_>
     <QMake_QT_VERSION_>6.7.3</QMake_QT_VERSION_>
-    <QtBkup_QtHash>jZFNTsQwDIWvkhNM+dMgFrPw2I9iSJPITpFGCPX+tyCtiiqxIQtv4vee/TlfKkhV6+1yPj2fHpfJP/nh7v5lOT8FzoZw1bSV4FUT/DIUy+/gOmjFtD1q1ZxGy3MZOHKeikY0FZqQ4Z7tUHnQxHEWFKpvvVEkso2guJtFrS2QTeHBq3ApvVGR0jjTCK+UhEyCzQ1+Qq9/l0e9GtktcFxyWem7z3Kw7MbQsv5xN+yP4TC24yG1T+MVf+317fAn5Xe8IYIc3z8=</QtBkup_QtHash>
+    <QtBkup_QtHash>jZFNbgMhDIWvwgky6Y9SdZGFYzvEKQPIhlRRVc39bxFmNNVI2ZQFG3jfs9/jR4hjkXI/HnYfu7dptBu+7l8+p8O7w6TsfBX3LeS5mDtJXA7xWSLbcciaroxlkMLjcilFUvSaah4wYBqzBG4qbkJks6SbypxEDJU4Q7n0WgHRMgLCCpNoWyCpsDkrhDn3WgWIvoJnKxAJlJzWVsTIvfwqD3JS0LvDMKU8p++uZcuygq55/UO32F/DBrbyOLYPxDn+/Na3w5PL33jlwGD8+wA=</QtBkup_QtHash>
     <QtVersion>6.7.3</QtVersion>
     <QtVersionMajor>6</QtVersionMajor>
     <QtVersionMinor>7</QtVersionMinor>

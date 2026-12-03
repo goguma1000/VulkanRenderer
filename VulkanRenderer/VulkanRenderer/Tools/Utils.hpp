@@ -62,6 +62,10 @@ namespace Utils {
 	void EndSingleTimeCommand(VkDevice device, VkCommandPool commandPool, VkQueue submitQueue, VkCommandBuffer commandBuffer);
 	void transitionImageLayout(VkDevice device, VkCommandPool commandPool, VkQueue submitQueue, VkImage image, VkFormat format, VkImageLayout oldLayout, VkImageLayout newLayout,uint32_t mipLevels);
 	std::string getPath(const std::string& filename);
+	VkFormat  GetTextureFormat(bool sRGB, bool isHdr, int nChannels);
+	VkDeviceSize GetImageSize(int width, int height, int nChannels, VkFormat format);
+	int GetTextureNChannels(VkFormat format);
+
 }
 
 namespace Initializer {
@@ -89,5 +93,7 @@ namespace Initializer {
 	VkWriteDescriptorSet InitWriteDescriptorSet(VkDescriptorSet _dstSet, uint32_t _dstBinding, uint32_t _dstArrayElement, VkDescriptorType _descriptorType, uint32_t _descriptorCount, VkDescriptorBufferInfo* _pBufferInfo = nullptr, VkDescriptorImageInfo* _pImageInfo = nullptr, VkBufferView* _pTexelBufferView = nullptr);
 	VkDescriptorImageInfo InitDescriptorImageInfo(VkImageLayout _imageLayout, VkImageView _imageView, VkSampler _sampler);
 	VkAttachmentDescription InitAttachmentDescription(VkFormat format, VkImageLayout finalLayout, VkAttachmentStoreOp storeOp, VkSampleCountFlagBits samples = VK_SAMPLE_COUNT_1_BIT, VkImageLayout initialLayout = VK_IMAGE_LAYOUT_UNDEFINED, VkAttachmentLoadOp loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, VkAttachmentLoadOp stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE, VkAttachmentStoreOp stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE);
+	VkSubpassDependency InitSubpassDependency(VkPipelineStageFlags _srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VkAccessFlags _srcAccessMask = 0, VkPipelineStageFlags _dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VkAccessFlags _dstAcessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,uint32_t _srcSubpass = VK_SUBPASS_EXTERNAL, uint32_t _dstSubpass = 0);
+	VkSubpassDescription InitSubpassDescription(uint32_t _colorAttachmentCount = 0, VkAttachmentReference* _pColorAttachments = VK_NULL_HANDLE, VkAttachmentReference* _pDepthStencilAttachment = VK_NULL_HANDLE, VkPipelineBindPoint _pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS);
 }
 #endif

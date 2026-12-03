@@ -204,7 +204,6 @@ void Renderer::PickFirstPhysicalDevice() {
 	for (const auto& device : devices) {
 		if (IsDeviceSuitable(device)) {
 			physicalDevice = device;
-			//indices = FindQueueFamiles(physicalDevice, surface);
 			break;
 		}
 	}
@@ -257,8 +256,8 @@ void Renderer::CreateLogicalDevice() {
 	if (vkCreateDevice(physicalDevice, &createInfo, nullptr, &device) != VK_SUCCESS) {
 		throw std::runtime_error("failed to create logical device!");
 	}
-	vkGetDeviceQueue(device, indices.graphicsFamily.value(), 0, &graphicsQueue); //write 2024-08-15__03:10
-	vkGetDeviceQueue(device, indices.presentFamily.value(), 0, &presentQueue); //write 2024-08-15__03:56.
+	vkGetDeviceQueue(device, indices.graphicsFamily.value(), 0, &graphicsQueue);
+	vkGetDeviceQueue(device, indices.presentFamily.value(), 0, &presentQueue);
 	//In case the queue family are the same, two handles will most likely have the same value now.
 }
 
@@ -413,14 +412,14 @@ void Renderer::CreateDescriptorSets() {
 	if (vkAllocateDescriptorSets(device, &allocInfo, descriptorSets.data()) != VK_SUCCESS) {
 		throw std::runtime_error("failed to allocate descriptor sets!");
 	}
-	std::vector<VkWriteDescriptorSet> descriptorWrites;
+	std::vector<VkWriteDescriptorSet> descriptorWrites(2);
 	for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
 		VkDescriptorBufferInfo vertBufferInfo = Initializer::InitDescriptorBufferInfo(vertexUniformBuffers[i], sizeof(GlobalStructs::VertexShaderUBO));
-		descriptorWrites.push_back(Initializer::InitWriteDescriptorSet(descriptorSets[i], 0, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, &vertBufferInfo));
+		descriptorWrites[0] = Initializer::InitWriteDescriptorSet(descriptorSets[i], 0, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, &vertBufferInfo);
 		VkDescriptorBufferInfo fragBufferInfo = Initializer::InitDescriptorBufferInfo(fragUniformBuffers[i], sizeof(GlobalStructs::FragmentShaderUBO));
-		descriptorWrites.push_back(Initializer::InitWriteDescriptorSet(descriptorSets[i], 1, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, &fragBufferInfo));
+		descriptorWrites[1] = Initializer::InitWriteDescriptorSet(descriptorSets[i], 1, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, &fragBufferInfo);
+		vkUpdateDescriptorSets(device, static_cast<uint32_t>(descriptorWrites.size()), descriptorWrites.data(), 0, nullptr);
 	}
-	vkUpdateDescriptorSets(device, static_cast<uint32_t>(descriptorWrites.size()), descriptorWrites.data(), 0, nullptr);
 }
 
 void Renderer::CreateUniforBuffers() {
@@ -451,7 +450,7 @@ void Renderer::CreateDefaultSampler() {
 	VkPhysicalDeviceProperties properties{};
 	vkGetPhysicalDeviceProperties(physicalDevice, &properties);
 	//max mipmap 8k image
-	VkSamplerCreateInfo samplerInfo = SamplerBuilder::InitSamplerCreateInfo(14.0f, 0.0f, 0.0f, VK_SAMPLER_MIPMAP_MODE_LINEAR, VK_TRUE, properties.limits.maxSamplerAnisotropy);
+	VkSamplerCreateInfo samplerInfo = Initializer::InitSamplerCreateInfo(14.0f, 0.0f, 0.0f, VK_SAMPLER_MIPMAP_MODE_LINEAR, VK_TRUE, properties.limits.maxSamplerAnisotropy);
 	SamplerBuilder::CreateSampler(device, defaultSampler, samplerInfo);
 }
 
@@ -545,7 +544,7 @@ void Renderer::CreateTextureDebugResources() {
 void Renderer::Render() {
 	vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
 
-	uint32_t imageIdx;
+	uint32_t imageIdx = 0;
 	VkResult result = vkAcquireNextImageKHR(device, swapChain, UINT64_MAX, imageAvailableSemaphores[currentFrame], VK_NULL_HANDLE, &imageIdx);
 	if (result == VK_ERROR_OUT_OF_DATE_KHR) {
 		RecreateSwapChain();
@@ -572,10 +571,12 @@ void Renderer::Render() {
 		throw std::runtime_error("failed to record command buffer!");
 	}
 
+
 	VkSemaphore waitSemaphores[] = { imageAvailableSemaphores[currentFrame] };
 	VkPipelineStageFlags waitStage[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
 	VkSemaphore signalSemaphores[] = { renderFinishedSemaphores[currentFrame] };
-	VkSubmitInfo submitInfo = Initializer::InitSubmitInfo(1, waitSemaphores,waitStage,1, &commandBuffers[currentFrame], 1, signalSemaphores);
+	
+	VkSubmitInfo submitInfo = Initializer::InitSubmitInfo(1, waitSemaphores, waitStage, 1, &commandBuffers[currentFrame], 1, signalSemaphores);
 	if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, inFlightFences[currentFrame]) != VK_SUCCESS) {
 		throw std::runtime_error("failed to submit draw command buffer!");
 	}

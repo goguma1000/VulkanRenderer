@@ -277,7 +277,7 @@ Model PrimitiveMesh::CreateQuad() {
 	return quad;
 }
 
-void PrimitiveMesh::RenderQuad(VkCommandBuffer commandBuffer, glm::mat4 modelMat, VkPipelineLayout pipelineLayout, VkDescriptorSet texDescriptorSet, VkSampler sampler) {
+void PrimitiveMesh::RenderQuad(VkCommandBuffer commandBuffer, VkPipelineLayout pipelineLayout, VkDescriptorSet texDescriptorSet, VkSampler sampler, glm::mat4 modelMat) {
 	if (quad.GetMeshCount() < 1) CreateQuad();
 	quad.Draw(commandBuffer,pipelineLayout,texDescriptorSet,sampler);
 }

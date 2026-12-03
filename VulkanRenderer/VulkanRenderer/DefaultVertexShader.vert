@@ -5,7 +5,7 @@ layout(location = 2) out vec4 lightSpaceFragPos;
 layout(location = 3) out vec3 tangentSpaceFragPos;
 layout(location = 4) out vec3 tangentSpaceViewPos;
 layout(location = 5) out vec3 tangentSpacelightDir;
-
+layout(location = 6) out vec4 fragPos;
 
 layout(set = 0, binding = 0) uniform VertexShaderUBO{
 	mat4 lightSpaceMat;
@@ -44,6 +44,7 @@ void main(){
 	lightSpaceFragPos = ubo.lightSpaceMat * pushed_Mat.model * vec4(inPosition,1.0f);
 
 	gl_Position = ubo.proj * ubo.view * pushed_Mat.model * vec4(inPosition,1.0f);
+	fragPos = gl_Position;
 	texCoord = inTexCoord;
 	
 }

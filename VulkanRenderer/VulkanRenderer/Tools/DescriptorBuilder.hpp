@@ -8,5 +8,6 @@ extern const int MAX_FRAMES_IN_FLIGHT;
 namespace DescriptorBuilder {
 	void CreateBindlessDescriptorSets(VkDevice device, VkDescriptorSetLayout& outLayout, VkDescriptorPool& outPool, std::vector<VkDescriptorSet>& outSets, const uint32_t setCount = MAX_FRAMES_IN_FLIGHT, const uint32_t descriptorCount = 500000);
 	void CreateVertexUBO_DescriptorSets(VkDevice device, VkDescriptorSetLayout& outLayout, VkDescriptorPool& outPool, std::vector<VkDescriptorSet>& outSets, const uint32_t setCount = MAX_FRAMES_IN_FLIGHT);
+	void CreateDescriptorSets(VkDevice device, VkDescriptorSetLayout& outLayout, uint32_t bindingCount, VkDescriptorSetLayoutBinding* bindings ,VkDescriptorPool& outPool, uint32_t poolSizeCount,VkDescriptorPoolSize* poolSizes, std::vector<VkDescriptorSet>& outSets, const uint32_t setCount = MAX_FRAMES_IN_FLIGHT);
 }
 #endif // !DESCRIPTOR_BUILDER_HPP

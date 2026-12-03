@@ -6,10 +6,11 @@ namespace SamplerBuilder {
 			throw std::runtime_error("failed to create texture sampler!");
 		}
 	}
-
-	VkSamplerCreateInfo SamplerBuilder::InitSamplerCreateInfo(
+}
+namespace Initializer {
+	VkSamplerCreateInfo Initializer::InitSamplerCreateInfo(
 		float _maxLod, float _minLod, float _mipLodBias, VkSamplerMipmapMode _mipmapMode,
-		VkBool32 _anisotropyEnable , float _maxAnisotropy, VkBool32 _compareEnable, VkCompareOp _compareOP,
+		VkBool32 _anisotropyEnable, float _maxAnisotropy, VkBool32 _compareEnable, VkCompareOp _compareOP,
 		VkFilter _magFilter, VkFilter _minFilter,
 		VkSamplerAddressMode _addressModeU, VkSamplerAddressMode _addressModeV, VkSamplerAddressMode _addressModeW,
 		VkBorderColor _borderColor, VkBool32 _unnormalizeCoordinates

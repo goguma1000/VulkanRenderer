@@ -22,7 +22,7 @@ namespace PipelineBuilder {
 	static auto attributeDescription = Vertex::GetAttributeDescriptons();
 
 	// no support stencil test, color blending, multisampling
-	typedef struct PipelineCreateInfos {
+	struct PipelineCreateInfos {
 		std::vector<VkPipelineShaderStageCreateInfo> shaderStages{};
 		VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
 		VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
@@ -113,14 +113,14 @@ namespace PipelineBuilder {
 			push_constant[1].size = sizeof(GlobalStructs::TextureIndexPushConstant);
 			push_constant[1].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 		}
-	}PipelineCteateInfos;
+	};
 
-	typedef struct RenderPassCreateInfos {
+	struct RenderPassCreateInfos {
 		std::vector<VkAttachmentDescription> attachmentDescriptors;
 		std::vector<VkSubpassDescription> subpasses{};
 		std::vector<VkSubpassDependency> dependencies{};
 
-	} RenderPassCreateInfos;
+	};
 
 	static PipelineCreateInfos defaultPipelineCreateInfo = PipelineCreateInfos();
 

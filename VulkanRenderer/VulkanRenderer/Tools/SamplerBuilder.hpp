@@ -7,7 +7,10 @@
 #include <stdexcept>
 namespace SamplerBuilder {
 	void CreateSampler(VkDevice device, VkSampler& out, const VkSamplerCreateInfo& samplerInfo);
-	
+
+}
+namespace Initializer {
+
 	VkSamplerCreateInfo InitSamplerCreateInfo(
 		float _maxLod = 1.0f, float _minLod = 0.0f, float _mipLodBias = 0.0f, VkSamplerMipmapMode _mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR,
 		VkBool32 _anisotropyEnable = VK_FALSE, float _maxAnisotropy = 1.0f, VkBool32 _compareEnable = VK_FALSE, VkCompareOp _compareOP = VK_COMPARE_OP_ALWAYS,

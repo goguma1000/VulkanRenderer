@@ -63,4 +63,30 @@ namespace DescriptorBuilder {
 			throw std::runtime_error("failed to create DescriptorSet");
 		}
 	}
+
+	void CreateDescriptorSets(
+		VkDevice device, 
+		VkDescriptorSetLayout& outLayout, 
+		uint32_t bindingCount, 
+		VkDescriptorSetLayoutBinding* bindings, 
+		VkDescriptorPool& outPool,
+		uint32_t poolSizeCount, 
+		VkDescriptorPoolSize* poolSizes, 
+		std::vector<VkDescriptorSet>& outSets, 
+		const uint32_t setCount){
+		VkDescriptorSetLayoutCreateInfo layoutInfo = Initializer::InitDescriptorSetLayoutCreateInfo(bindingCount, bindings);
+		if (vkCreateDescriptorSetLayout(device, &layoutInfo, nullptr, &outLayout) != VK_SUCCESS) {
+			throw std::runtime_error("failed to create DescriptorSetLayout");
+		}
+		VkDescriptorPoolCreateInfo poolInfo = Initializer::InitDescriptorPoolCreateInfo(poolSizeCount, poolSizes, MAX_FRAMES_IN_FLIGHT);
+		if (vkCreateDescriptorPool(device, &poolInfo, nullptr,&outPool) != VK_SUCCESS) {
+			throw std::runtime_error("failed to create DescriptorPool");
+		}
+		std::vector<VkDescriptorSetLayout> layouts(MAX_FRAMES_IN_FLIGHT, outLayout);
+		VkDescriptorSetAllocateInfo allocInfo = Initializer::InitDescriptorSetAllocateInfo(outPool, static_cast<uint32_t>(layouts.size()), layouts.data());
+		outSets.resize(MAX_FRAMES_IN_FLIGHT);
+		if (vkAllocateDescriptorSets(device, &allocInfo, outSets.data()) != VK_SUCCESS) {
+			throw std::runtime_error("failed to create DescriptorSet");
+		}
+	}
 }

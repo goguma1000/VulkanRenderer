@@ -1,5 +1,6 @@
 #include<QDockWidget>
 #include"UI/FloatSlider.h"
+#include"UI/CheckBox.h"
 #include"MainWindow.h"
 
 #pragma endregion constructor
@@ -40,6 +41,13 @@ void MainWindow::AddFSlider(const char* title, float* value, float min, float ma
 	QFormLayout* layout = new QFormLayout();
 	FloatSlider* slider = new FloatSlider(value, min, max, precision);
 	layout->addRow(tr(title), slider);
+	contentLayout->addLayout(layout);
+}
+
+void MainWindow::AddCheckBox(const char* title, bool* target) {
+	QFormLayout* layout = new QFormLayout();
+	CheckBox* checkBox = new CheckBox(target);
+	layout->addRow(tr(title), checkBox);
 	contentLayout->addLayout(layout);
 }
 #pragma endregion

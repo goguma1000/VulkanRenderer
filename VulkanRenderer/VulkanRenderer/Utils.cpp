@@ -259,6 +259,12 @@ namespace Utils
 			sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
 			destinationStage = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
 		}
+		else if (oldLayout == VK_IMAGE_LAYOUT_UNDEFINED && newLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL) {
+			barrier.srcAccessMask = 0;
+			barrier.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+			sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+			destinationStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+		}
 		else {
 			throw std::runtime_error("unsupported layout transition!");
 		}
@@ -278,6 +284,138 @@ namespace Utils
 		if (slashPos == std::string::npos) return "";
 		if (slashPos == filename.length() - 1) return filename;
 		return filename.substr(0, slashPos + 1);
+	}
+
+	VkFormat Utils::GetTextureFormat(bool sRGB, bool isHdr, int nChannels) {
+		if (isHdr) {
+			switch (nChannels)
+			{
+			case 1:		return VK_FORMAT_R32_SFLOAT;
+			case 2:		return VK_FORMAT_R32G32_SFLOAT;
+			case 4:		return VK_FORMAT_R32G32B32A32_SFLOAT;
+				//default:	return VK_FORMAT_R32G32B32_SFLOAT;
+			default:	return VK_FORMAT_R32G32B32A32_SFLOAT;
+				break;
+			}
+		}
+		else {
+			switch (nChannels)
+			{
+			case 1:		return sRGB ? VK_FORMAT_R8_SRGB : VK_FORMAT_R8_UNORM;
+			case 2:		return sRGB ? VK_FORMAT_R8G8_SRGB : VK_FORMAT_R8G8_UNORM;
+			case 4:		return sRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
+				//default:	return sRGB?VK_FORMAT_R8G8B8_SRGB : VK_FORMAT_R8G8B8_UNORM;
+			default:	return sRGB ? VK_FORMAT_R8G8B8A8_SRGB : VK_FORMAT_R8G8B8A8_UNORM;
+				break;
+			}
+		}
+	}
+	VkDeviceSize Utils::GetImageSize(int width, int height, int nChannels, VkFormat format) {
+		VkDeviceSize size = width * height * nChannels;
+		int byteSize = 1;
+		switch (format)
+		{
+		case VK_FORMAT_R8_SRGB:
+			byteSize = 1;
+			break;
+		case VK_FORMAT_R8_UNORM:
+			byteSize = 1;
+			break;
+		case VK_FORMAT_R8G8_SRGB:
+			byteSize = 1;
+			break;
+		case VK_FORMAT_R8G8_UNORM:
+			byteSize = 1;
+			break;
+		case VK_FORMAT_R8G8B8A8_SRGB:
+			byteSize = 1;
+			break;
+		case VK_FORMAT_R8G8B8A8_UNORM:
+			byteSize = 1;
+			break;
+		case VK_FORMAT_R16_SFLOAT:
+			byteSize = 2;
+			break;
+		case VK_FORMAT_R16G16_SFLOAT:
+			byteSize = 2;
+			break;
+		case VK_FORMAT_R16G16B16A16_SFLOAT:
+			byteSize = 2;
+			break;
+		case VK_FORMAT_R32_SFLOAT:
+			byteSize = 4;
+			break;
+		case VK_FORMAT_R32G32_SFLOAT:
+			byteSize = 4;
+			break;
+		case VK_FORMAT_R32G32B32_SFLOAT:
+			byteSize = 4;
+			break;
+		case VK_FORMAT_R32G32B32A32_SFLOAT:
+			byteSize = 4;
+			break;
+		default:
+			break;
+		}
+		return size * byteSize;
+	}
+
+	int GetTextureNChannels(VkFormat format) {
+		int nChannels = 4;
+		switch (format)
+		{
+		case VK_FORMAT_R8_SRGB:
+			nChannels = 1;
+			break;
+		case VK_FORMAT_R8_UNORM:
+			nChannels = 1;
+			break;
+		case VK_FORMAT_R8G8_SRGB:
+			nChannels = 2;
+			break;
+		case VK_FORMAT_R8G8_UNORM:
+			nChannels = 2;
+			break;
+		case VK_FORMAT_R8G8B8_SRGB:
+			nChannels = 3;
+			break;
+		case VK_FORMAT_R8G8B8_UNORM:
+			nChannels = 3;
+			break;
+		case VK_FORMAT_R8G8B8A8_SRGB:
+			nChannels = 4;
+			break;
+		case VK_FORMAT_R8G8B8A8_UNORM:
+			nChannels = 4;
+			break;
+		case VK_FORMAT_R16_SFLOAT:
+			nChannels = 1;
+			break;
+		case VK_FORMAT_R16G16_SFLOAT:
+			nChannels = 2;
+			break;
+		case VK_FORMAT_R16G16B16_SFLOAT:
+			nChannels = 3;
+			break;
+		case VK_FORMAT_R16G16B16A16_SFLOAT:
+			nChannels = 4;
+			break;
+		case VK_FORMAT_R32_SFLOAT:
+			nChannels = 1;
+			break;
+		case VK_FORMAT_R32G32_SFLOAT:
+			nChannels = 2;
+			break;
+		case VK_FORMAT_R32G32B32_SFLOAT:
+			nChannels = 3;
+			break;
+		case VK_FORMAT_R32G32B32A32_SFLOAT:
+			nChannels = 4;
+			break;
+		default:
+			break;
+		}
+		return nChannels;
 	}
 }
 
@@ -542,5 +680,26 @@ namespace Initializer {
 		attachment.finalLayout = finalLayout;
 		return attachment;
 	}
+
+	VkSubpassDependency InitSubpassDependency(VkPipelineStageFlags _srcStageMask, VkAccessFlags _srcAccessMask, VkPipelineStageFlags _dstStageMask, VkAccessFlags _dstAcessMask, uint32_t _srcSubpass, uint32_t _dstSubpass) {
+		VkSubpassDependency dependency{};
+		dependency.srcSubpass = _srcSubpass;
+		dependency.dstSubpass = _dstSubpass;
+		dependency.srcAccessMask = _srcAccessMask;
+		dependency.srcStageMask = _srcStageMask;
+		dependency.dstAccessMask = _dstAcessMask;
+		dependency.dstStageMask = _dstStageMask;
+		return dependency;
+	}
+
+	VkSubpassDescription InitSubpassDescription(uint32_t _colorAttachmentCount, VkAttachmentReference* _pColorAttachments, VkAttachmentReference* _pDepthStencilAttachment, VkPipelineBindPoint _pipelineBindPoint) {
+		VkSubpassDescription description{};
+		description.pipelineBindPoint = _pipelineBindPoint;
+		description.colorAttachmentCount = _colorAttachmentCount;
+		description.pColorAttachments = _pColorAttachments;
+		description.pDepthStencilAttachment = _pDepthStencilAttachment;
+		return description;
+	}
+
 
 }
