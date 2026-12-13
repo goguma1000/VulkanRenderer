@@ -79,7 +79,7 @@ float PCF(vec3 projCoord, vec2 W_penumbra){
 	float result = 0.0f;
 	float randomOffset = rand(gl_FragCoord.xy)*2 * PI;
 	for(int i = 0; i< shadowSampleCount; i++){
-		if(texture(shadowMap, projCoord.xy + W_penumbra* VogelSample(i, shadowSampleCount,randomOffset)).r > projCoord.z){
+		if(texture(shadowMap, projCoord.xy + W_penumbra* VogelSample(i, shadowSampleCount,randomOffset)).r> projCoord.z ){
 			result += 1.0f;
 		}
 	}
@@ -95,7 +95,7 @@ float PCSS(vec4 lightSpaceFragPos){
 	projCoord =  vec3(projCoord.xy * 0.5f + vec2(0.5f), projCoord.z); 
 	float D_frag = projCoord.z;
 	float z_Frag = D_frag * (zFar - zNear) + zNear;
-	vec2 searchR =  vec2(W_light) / 1.5;
+	vec2 searchR =  vec2(W_light) / 1.5; //1.5 == frustum widht
 	float D_blocker = BlockerSearch(projCoord,searchR);
     if(D_blocker >= D_frag) return 1.0f;
 	float z_Blocker = D_blocker * (zFar - zNear) + zNear;

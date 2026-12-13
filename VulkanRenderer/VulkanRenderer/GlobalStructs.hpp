@@ -20,7 +20,7 @@ namespace GlobalStructs {
 	struct alignas(16)FragmentShaderUBO
 	{
 		DirectionalLight dirLight;
-		int ssaoEnabled;
+		int ssaoEnabled = true;
 	};
 
 	struct VertexShaderPushConstant {

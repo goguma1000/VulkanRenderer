@@ -166,7 +166,7 @@ void InitDrawFunc(std::vector<VkClearValue>& clearValues, VkExtent2D extent, VkR
 }
 void DrawScene(VkCommandBuffer commandBuffer,VkPipelineLayout layout, VkDescriptorSet textureDescriptorSet, VkSampler sampler) {
 	model.SetPosition(pos);
-	model.Draw(commandBuffer, layout, textureDescriptorSet, sampler,glm::scale(glm::mat4(1.0f), glm::vec3(0.2)));
+	model.Draw(commandBuffer, layout, textureDescriptorSet, sampler,glm::scale(glm::mat4(1.0f), glm::vec3(0.2f)));
 	glm::mat4 modelMat = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f)) * glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	plane.Draw(commandBuffer, layout, nullptr, nullptr, modelMat);
 }
@@ -175,7 +175,7 @@ void CreateShadowMap(int currentFrame, VkCommandBuffer CommandBuffer) {
 	std::vector<VkClearValue> depthClear(1);
 	depthClear[0].depthStencil = { 1.0f, 0 };
 	InitDrawFunc(depthClear, shadowMap.textureSize, shadowMapRenderPass, shadowFramebuffer.GetCurrentFrameBuffer(currentFrame), CommandBuffer, shadowMapPipeline.pipeline);
-	vkCmdSetDepthBias(CommandBuffer, 1.25f, 0.0f, 1.75f);
+	vkCmdSetDepthBias(CommandBuffer, 1.25f, 0.0f,1.75f);
 	vert_ubo.view = glm::lookAt(glm::normalize(-sun.direction) * sun.zFar / 2.0f, vec3(0.0f, 0.0f, 0.0f), vec3(0.0f, 1.0f, 0.0f));
 	vert_ubo.proj = glm::ortho(-0.75f, 0.75f, -0.75f, 0.75f, sun.zNear, sun.zFar);
 	vert_ubo.proj[1][1] *= -1;
@@ -222,7 +222,8 @@ void PrepareShadowMap() {
 
 	vector<VkDescriptorSetLayout> desc_set = { shadowDescriptorSetLayout };
 	//Pipeline
-	PipelineBuilder::CreateGraphicsPipeline(shadowMapPipeline.pipeline, shadowMapPipeline.pipelineLayout, renderer->device, "ShadowMappingVert.spv", "ShadowMappingFrag.spv", shadowMapRenderPass, desc_set);
+	PipelineBuilder::PipelineCreateInfos pipelineinfos{};
+	PipelineBuilder::CreateGraphicsPipeline(shadowMapPipeline.pipeline, shadowMapPipeline.pipelineLayout, renderer->device, "ShadowMappingVert.spv", "ShadowMappingFrag.spv", shadowMapRenderPass, desc_set,pipelineinfos);
 
 	//Texture
 	shadowMap.Create(2048.f, 2048.f, depthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, VK_IMAGE_ASPECT_DEPTH_BIT, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
