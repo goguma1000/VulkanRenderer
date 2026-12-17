@@ -42,6 +42,7 @@ layout(offset = 128)
 	int roughnessMapIdx;
 	int metalnessMapIdx;
 	int ambOcclMapIdx;
+	int armMapIdx;
 }texIDX;
 
 const float PI = 3.1415926;
@@ -124,7 +125,7 @@ void main(){
 	vec3 texColor = vec3(1.0f);
 	if(texIDX.diffTexIdx >= 0) texColor = texture(textures[texIDX.diffTexIdx],texCoord).rgb;
 	vec3 arm = vec3(1.0f, 0.0f, 0.0f);
-	if(texIDX.roughnessMapIdx >= 0) arm = texture(textures[texIDX.roughnessMapIdx],texCoord).rgb;
+	if(texIDX.armMapIdx >= 0) arm = texture(textures[texIDX.armMapIdx],texCoord).rgb;
 
 	//calculate lighting in lightspace
 	vec3 N = normalize(inNormal);
@@ -140,7 +141,9 @@ void main(){
 	float diff = max(dot(dir,N),0);
 	vec3 diffuse = vec3(1.0f) * diff; 
 	float spec = pow(max(dot(view,R), 0), 64.0f);
-	vec3 specular = (1-arm.g) *spec * vec3(1.0f);
+	float roughness = arm.g;
+	if(texIDX.roughnessMapIdx >=0) roughness = texture(textures[texIDX.roughnessMapIdx], texCoord).r;
+	vec3 specular = (1-roughness) *spec * vec3(1.0f);
 	float AO = 1.0f;
 	if(ubo.ssaoEnabled != 0) AO = GetAO();
 	vec3 ambient = arm.r * AO * vec3(0.15f);

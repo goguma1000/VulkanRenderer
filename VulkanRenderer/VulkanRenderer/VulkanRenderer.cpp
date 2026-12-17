@@ -84,14 +84,14 @@ FrameBuffer ssaoBlurFrameBuffer;
 #pragma endregion
 
 void CleanResources() {
+	ssaoFrameBuffer.Clean();
+	ssaoBlurFrameBuffer.Clean();
 	g_Position.Clean();
 	g_Depth.Clean();
 	g_Normal.Clean();
 	G_Buffer.Clean();
 	ssaoTexture.Clean();
-	ssaoFrameBuffer.Clean();
 	ssaoBlurTexture.Clean();
-	ssaoBlurFrameBuffer.Clean();
 }
 
 void Clean(Renderer* renderer) {
@@ -571,11 +571,6 @@ void RecreateResources() {
 	CreateSSAOBlurResources();
 }
 void drawFunc(VkCommandBuffer commandBuffer, VkFramebuffer framebuffer, uint32_t currentFrame) {
-	VkExtent2D swapchainExtent = renderer->GetSwapChainExtent();
-	VkExtent2D g_BufferExtent = G_Buffer.GetExtent();
-	if (g_BufferExtent.width != swapchainExtent.width || g_BufferExtent.height != swapchainExtent.height) {
-		RecreateResources();
-	}
 	//ShadowMap
 	CreateShadowMap(currentFrame, commandBuffer);
 	RecordG_Buffer(currentFrame, commandBuffer);
@@ -595,7 +590,7 @@ void drawFunc(VkCommandBuffer commandBuffer, VkFramebuffer framebuffer, uint32_t
 	//update vertex ubo
 
 	vert_ubo.view = mainCamera.GetViewMat();
-	vert_ubo.proj = mainCamera.GetProjMat(swapChainExtent.width, swapchainExtent.height);
+	vert_ubo.proj = mainCamera.GetProjMat(swapChainExtent.width, swapChainExtent.height);
 	vert_ubo.proj[1][1] *= -1;
 	vert_ubo.cameraPos = glm::vec4(mainCamera.position, 0.0f);
 	vert_ubo.lightDir = glm::vec4(sun.direction, 0.0f);
@@ -685,6 +680,7 @@ void Init() {
 	funcs.checkSwapSurfaceFormatFunc = CheckSwapSurfaceSupport;
 	funcs.checkSwapPresentModeFunc = CheckSwapPresentMode;
 	funcs.renderFunc = drawFunc;
+	funcs.reCreateResourcesFunc = RecreateResources;
 	renderer = Renderer::GetInstance(window, &funcs);
 	window->SetRenderer(renderer);
 	window->SetKeyProcessCallback(ProcessInput);

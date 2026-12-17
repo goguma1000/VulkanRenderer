@@ -11,5 +11,6 @@ struct  Material{
 	int roughnessMapIdx = -1;
 	int metalnessMapIdx = -1;
 	int ambOcclMapIdx = -1;
+	int armMapIdx = -1;
 };
 #endif // !MATERIAL_HPP

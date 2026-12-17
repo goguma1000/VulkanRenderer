@@ -72,6 +72,9 @@
     <ClCompile Include="UI\CheckBox.cpp">
       <Filter>소스 파일\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Model\Cloth.cpp">
+      <Filter>소스 파일\Model</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Renderer.h">
@@ -124,6 +127,9 @@
     </ClInclude>
     <ClInclude Include="CheckBox.h">
       <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="Model\Cloth.h">
+      <Filter>소스 파일\Model</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -38,6 +38,7 @@ namespace GlobalStructs {
 		int roughnessMapIdx = -1;
 		int metalnessMapIdx = -1;
 		int ambOcclMapIdx = -1;
+		int armMapIdx = -1;
 
 		TextureIndexPushConstant(const Material& mat) :
 			diffTexIdx(mat.diffTexIdx),
@@ -48,7 +49,8 @@ namespace GlobalStructs {
 			opacityMapIdx(mat.opacityMapIdx),
 			roughnessMapIdx(mat.roughnessMapIdx),
 			metalnessMapIdx(mat.metalnessMapIdx),
-			ambOcclMapIdx(mat.ambOcclMapIdx) { }
+			ambOcclMapIdx(mat.ambOcclMapIdx),
+			armMapIdx(mat.armMapIdx){ }
 	};
 
 	struct DescriptorSet {

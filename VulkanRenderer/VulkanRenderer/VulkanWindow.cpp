@@ -68,8 +68,8 @@ bool VulkanWindow::event(QEvent* event) {
 void VulkanWindow::exposeEvent(QExposeEvent* event) {
 	if (isExposed()) {
 		renderer->ResetTimer();
-		//first frame render
-		renderScene();
+		//request first frame render
+		requestUpdate();
 	}
 }
 

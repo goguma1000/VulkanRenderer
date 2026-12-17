@@ -110,7 +110,7 @@ public:
 		//create texture image view
 		textureImageView = Utils::CreateImageView(renderer->device, textureImage, format, VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, mipLevels);
 	}
-	void Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkSampler sampler = VK_NULL_HANDLE, VkImageLayout imgeLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+	void Show(VkCommandBuffer commandBuffer, uint32_t currentFrame, VkSampler sampler = VK_NULL_HANDLE, VkImageLayout imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 	void Bind(VkCommandBuffer commandBuffer, VkDescriptorSet descriptorSet, uint32_t dstBinding, VkImageLayout imagelayout, VkSampler sampler);
 
 private:

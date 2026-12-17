@@ -18,6 +18,7 @@ struct RendererCustomFuncs {
 	std::function<bool(const VkSurfaceFormatKHR& availableFormat)>checkSwapSurfaceFormatFunc = nullptr;
 	std::function<bool(const VkPresentModeKHR& availableFormat)>checkSwapPresentModeFunc = nullptr;
 	std::function<void(VkCommandBuffer, VkFramebuffer, uint32_t)> renderFunc = nullptr;
+	std::function<void()>reCreateResourcesFunc = nullptr;
 };
 const int MAX_FRAMES_IN_FLIGHT = 2;
 const int MAX_NUM_TEXTURE_BINDING = 8;
@@ -30,6 +31,7 @@ public:
 	std::function<void(VkPhysicalDeviceFeatures& deviceFeatures)> setPhysicalDeviceFeaturesFunc = [](VkPhysicalDeviceFeatures& deviceFeatures) {};
 	std::function<bool(const VkSurfaceFormatKHR& availableFormat)>checkSwapSurfaceFormatFunc = nullptr;
 	std::function<bool(const VkPresentModeKHR& availableFormat)>checkSwapPresentModeFunc = nullptr;
+	std::function<void()>reCreateResourcesFunc = nullptr;
 	const std::vector<const char*> deviceExtension = {
 		VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 		VK_EXT_DESCRIPTOR_INDEXING_EXTENSION_NAME,
@@ -72,6 +74,7 @@ public:
 	const VkDescriptorSet GetTextureDebugDescriptorSet(uint32_t currentFrame) const { return textureDebugDescriptorSets[currentFrame]; }
 	const VkSwapchainKHR GetSwapChain() const { return swapChain; }
 	const float GetDeltaTime();
+	const bool FrambufferResized() const { return framebufferResized; }
 #pragma endregion
 
 private:
@@ -127,6 +130,7 @@ private:
 	std::vector<VkSemaphore> imageAvailableSemaphores;
 	std::vector<VkSemaphore> renderFinishedSemaphores;
 	std::vector<VkFence> inFlightFences;
+	std::vector<VkFence> imagesInFlight;
 	bool framebufferResized = false;
 	qint64 lastTime = 0.0f;
 	

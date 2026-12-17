@@ -192,7 +192,7 @@ Mesh Model::ProcessMesh(const Renderer* renderer, aiMesh* mesh, const aiScene* s
 			material.normalMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), false);
 		}
 		if (mat->GetTexture(aiTextureType_SHININESS, 0, &file) == AI_SUCCESS) {
-			printf("Loading shininess map : %s\n", file.C_Str());
+			printf("Loading roughness map : %s\n", file.C_Str());
 			material.roughnessMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), true);
 		}
 		if (mat->GetTexture(aiTextureType_OPACITY, 0, &file) == AI_SUCCESS) {
@@ -219,17 +219,27 @@ Mesh Model::ProcessMesh(const Renderer* renderer, aiMesh* mesh, const aiScene* s
 			printf("Loading emission color map (as emissive): %s\n", file.C_Str());
 			material.emissionMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), true);
 		}
-		if (mat->GetTexture(aiTextureType_METALNESS, 0, &file) == AI_SUCCESS) {
-			printf("Loading metalness map : %s\n", file.C_Str());
-			material.metalnessMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), false);
-		}
 		if (mat->GetTexture(aiTextureType_AMBIENT_OCCLUSION, 0, &file) == AI_SUCCESS) {
-			printf("Loading amb occlusion map : %s\n", file.C_Str());
+			printf("Loading ambient occlusion map : %s\n", file.C_Str());
 			material.ambOcclMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), false);
 		}
 		if (mat->GetTexture(AI_MATKEY_GLTF_PBRMETALLICROUGHNESS_METALLICROUGHNESS_TEXTURE, &file) == AI_SUCCESS) {
-			printf("Loading PBR Roughness map : %s\n", file.C_Str());
-			material.roughnessMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), false);
+			std::string filename(file.C_Str());
+			printf("Loading PBR Roughness map : %s\n", filename.c_str());
+			int idx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), false);
+			if (filename.find("arm") != std::string::npos) {
+				material.armMapIdx = idx;
+			}
+			else if( filename.find("rough") != std::string::npos) {
+				material.roughnessMapIdx = idx;
+			}
+			else {
+
+			}
+		}
+		if (mat->GetTexture(aiTextureType_METALNESS, 0, &file) == AI_SUCCESS) {
+			printf("Loading metalness map : %s\n", file.C_Str());
+			material.metalnessMapIdx = TestLoadMaterialTexture(renderer, mat, path + std::string(file.C_Str()), false);
 		}
 	}
 	return Mesh(vertices,indices,material);

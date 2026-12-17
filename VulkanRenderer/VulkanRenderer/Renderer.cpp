@@ -21,6 +21,7 @@ Renderer::Renderer(VulkanWindow* wd, RendererCustomFuncs* funcs) : window(wd) {
 	checkSwapPresentModeFunc = funcs->checkSwapPresentModeFunc;
 	checkSwapSurfaceFormatFunc = funcs->checkSwapSurfaceFormatFunc;
 	renderFunc = funcs->renderFunc;
+	reCreateResourcesFunc = funcs->reCreateResourcesFunc;
 	Init();
 	if (rendererInstance == nullptr) {
 		rendererInstance = this;
@@ -312,7 +313,7 @@ void Renderer::CreateSwapChain() {
 	VkPresentModeKHR presentMode = ChooseSwapPresentMode(swapChainSupport.presentModes);
 	VkExtent2D extent = ChooseSwapExtent(swapChainSupport.capabilities);
 
-	uint32_t imageCount = swapChainSupport.capabilities.minImageCount + 1;
+	uint32_t imageCount = swapChainSupport.capabilities.minImageCount;
 	if (swapChainSupport.capabilities.maxImageCount > 0 && imageCount > swapChainSupport.capabilities.maxImageCount) {
 		imageCount = swapChainSupport.capabilities.maxImageCount;
 	}
@@ -554,8 +555,8 @@ void Renderer::Render() {
 	else if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
 		throw std::runtime_error("failed to acquire swap chain image!");
 	}
-	vkResetFences(device, 1, &inFlightFences[currentFrame]); //Delay resetting the fence until after we know for sure we will be submitting work with it.
 
+	vkResetFences(device, 1, &inFlightFences[currentFrame]); //Delay resetting the fence until after we know for sure we will be submitting work with it.
 	vkResetCommandBuffer(commandBuffers[currentFrame], 0);
 	VkCommandBufferBeginInfo beginInfo = Initializer::InitCommandBufferBeginInfo();
 	//beginInfo.flags = VK_COMMAND_BUFFER_USAGE_SIMULTANEOUS_USE_BIT;
@@ -570,7 +571,6 @@ void Renderer::Render() {
 	if (vkEndCommandBuffer(commandBuffers[currentFrame]) != VK_SUCCESS) {
 		throw std::runtime_error("failed to record command buffer!");
 	}
-
 
 	VkSemaphore waitSemaphores[] = { imageAvailableSemaphores[currentFrame] };
 	VkPipelineStageFlags waitStage[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
@@ -624,6 +624,7 @@ void Renderer::RecreateSwapChain() {
 	CreateImageViews();
 	CreateDepthResources();
 	CreateFramebuffers();
+	reCreateResourcesFunc();
 }
 
 void Renderer::UpdateVertexUniformBuffer(uint32_t currentFrame, GlobalStructs::VertexShaderUBO& ubo) {
