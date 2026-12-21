@@ -17,6 +17,7 @@
 #include "Tools/DescriptorBuilder.hpp"
 #include <glm/gtc/matrix_transform.hpp>
 #include "Model/Model.hpp"
+#include "Model/Cloth.h"
 
 const uint32_t WIDTH = 800;
 const uint32_t HEIGHT = 600;
@@ -28,6 +29,7 @@ Camera mainCamera;
 DirectionalLight sun;
 Model model;
 Model plane;
+Cloth* cloth;
 GlobalStructs::VertexShaderUBO vert_ubo{};
 GlobalStructs::FragmentShaderUBO frag_ubo{};
 
@@ -98,6 +100,7 @@ void Clean(Renderer* renderer) {
 	VkDevice device = renderer->device;
 	model.Clean();
 	plane.Clean();
+	cloth->Clean();
 	shadowMap.Clean();
 	shadowFramebuffer.Clean();
 
@@ -169,6 +172,7 @@ void DrawScene(VkCommandBuffer commandBuffer,VkPipelineLayout layout, VkDescript
 	model.Draw(commandBuffer, layout, textureDescriptorSet, sampler,glm::scale(glm::mat4(1.0f), glm::vec3(0.2f)));
 	glm::mat4 modelMat = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f)) * glm::rotate(glm::mat4(1), glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	plane.Draw(commandBuffer, layout, nullptr, nullptr, modelMat);
+	cloth->Draw(commandBuffer, layout, nullptr, nullptr, modelMat);
 }
 void CreateShadowMap(int currentFrame, VkCommandBuffer CommandBuffer) {
 	//render
@@ -707,6 +711,8 @@ int main(int argc, char* argv[])
 	model.SetPosition(pos);
 	plane = PrimitiveMesh::CreateQuad();
 	plane.SetPosition(0.0, 0.0f, 0.0f);
+	cloth = new Cloth(0.2, 0.2);
+	cloth->SetPosition(pos + vec3(0.0f, 0.3f, -0.2f));
 	sun.direction = glm::vec3(-1.0f, -0.5f, 0.5f);
 	sun.intensity = 2.0f;
 	frag_ubo.dirLight = sun;

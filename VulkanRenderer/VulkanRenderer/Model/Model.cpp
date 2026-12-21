@@ -48,6 +48,14 @@ void OrthogonalizeTangent(std::vector<Vertex>& vertices, std::vector<glm::vec3> 
 		vertices[i].tangent = glm::vec4(T, handedness);
 	}
 }
+void Model::ProcessTangent(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices) {
+	std::vector<glm::vec3>B(vertices.size());
+	for (unsigned int i = 0; i < indices.size() / 3; i++) {
+		unsigned int pivot = 3 * i;
+		CalculateTangent(vertices, indices[pivot], indices[(pivot + 1)], indices[(pivot + 2)], B);
+	}
+	OrthogonalizeTangent(vertices, B);
+}
 void Model::Draw(VkCommandBuffer commadbuffer,VkPipelineLayout pipelineLayout ,VkDescriptorSet texDescriptorSet, VkSampler sampler, glm::mat4 modelMat) {
 	Renderer* renderer = Renderer::GetInstance();
 	if (texDescriptorSet != VK_NULL_HANDLE) {
